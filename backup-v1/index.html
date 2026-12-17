@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <!-- スマホの画面幅に合わせて表示するための設定 -->
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="1から100までの数字を、ヒントを頼りに当てるゲームです。">
+  <title>数字当てゲーム</title>
+
+  <link rel="stylesheet" href="css/style.css">
+  <!-- defer：HTMLを読み終わってからJavaScriptを動かす -->
+  <script src="js/script.js" defer></script>
+</head>
+<body>
+
+  <header class="header">
+    <h1 class="title">数字当てゲーム</h1>
+    <!-- 「まだなし」の部分は、JavaScriptが書き換える -->
+    <p class="best">最高記録 <strong id="best-text">まだなし</strong></p>
+  </header>
+
+  <main>
+
+    <!-- ===== 遊ぶ画面 ===== -->
+    <section id="play-screen" class="screen">
+
+      <!-- 最後に予想した数字。最初は「?」 -->
+      <p id="big-number" class="big-number">?</p>
+
+      <!-- ヒント。aria-live があると、文字が変わったとき読み上げソフトが読んでくれる -->
+      <p id="hint" class="hint" aria-live="polite">1〜100のどれかを当ててください</p>
+
+      <!-- novalidate：ブラウザの入力チェックを止めて、自分のJavaScriptでチェックする -->
+      <form id="guess-form" class="guess-form" novalidate>
+        <label for="guess-input" class="guess-label">あなたの予想</label>
+        <div class="guess-row">
+          <!-- inputmode="numeric"：スマホで数字用のキーボードを出す -->
+          <input id="guess-input" class="guess-input" type="text" inputmode="numeric"
+                 autocomplete="off" maxlength="10" aria-describedby="error">
+          <button type="submit" class="button">予想する</button>
+        </div>
+        <!-- 入力エラーを表示する場所 -->
+        <p id="error" class="error" role="alert"></p>
+      </form>
+
+      <!-- 答えがありそうな範囲 -->
+      <div class="range">
+        <p class="range-text">答えは <strong id="range-text">1〜100</strong> のどこか</p>
+        <div class="range-track">
+          <div id="range-bar" class="range-bar"></div>
+        </div>
+        <div class="range-ends" aria-hidden="true">
+          <span>1</span>
+          <span>100</span>
+        </div>
+      </div>
+
+      <!-- 予想の履歴。中身はJavaScriptが作る -->
+      <div class="history">
+        <p>予想した回数 <strong id="count-text">0</strong>回</p>
+        <ol id="history-list" class="history-list"></ol>
+      </div>
+
+      <button type="button" id="reset-button" class="button-sub">最初からやり直す</button>
+    </section>
+
+    <!-- ===== クリア画面（hidden で最初は隠しておく） ===== -->
+    <section id="clear-screen" class="screen" hidden>
+      <h2 id="clear-title" class="clear-title" tabindex="-1">正解！</h2>
+      <p id="clear-number" class="big-number clear-number"></p>
+      <p class="clear-count"><strong id="clear-count"></strong>回で当てました</p>
+      <p id="clear-best" class="clear-best"></p>
+      <button type="button" id="again-button" class="button">もう一度遊ぶ</button>
+    </section>
+
+  </main>
+
+  <!-- 紙吹雪を入れる場所。飾りなので読み上げない -->
+  <div id="confetti" class="confetti" aria-hidden="true"></div>
+
+</body>
+</html>

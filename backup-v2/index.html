@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <!-- スマホの画面幅に合わせて表示するための設定 -->
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="難易度を選び、制限時間の中で、ヒントを頼りに数字を当てるゲームです。">
+  <title>数字当てゲーム</title>
+
+  <link rel="stylesheet" href="css/style.css">
+  <!-- defer：HTMLを読み終わってからJavaScriptを動かす -->
+  <script src="js/script.js" defer></script>
+</head>
+<body>
+
+  <header class="header">
+    <h1 class="title">数字当てゲーム</h1>
+    <!-- 「オン」の部分は、JavaScriptが書き換える -->
+    <button type="button" id="sound-button" class="sound-button">効果音：<span id="sound-text">オン</span></button>
+  </header>
+
+  <!-- 4つの画面のうち、ひとつだけを表示する。ほかは hidden で隠しておく -->
+  <main>
+
+    <!-- ===== スタート画面 ===== -->
+    <section id="start-screen" class="screen">
+
+      <!-- 難易度。範囲と時間を変えるときは、script.js の LEVELS も一緒に変える -->
+      <fieldset class="levels">
+        <legend id="start-title" class="levels-title" tabindex="-1">難易度を選んでください</legend>
+
+        <label class="level">
+          <input type="radio" name="level" value="easy">
+          <span class="level-name">初級</span>
+          <span>1〜10</span>
+          <span>30秒</span>
+        </label>
+
+        <label class="level">
+          <input type="radio" name="level" value="normal" checked>
+          <span class="level-name">中級</span>
+          <span>1〜100</span>
+          <span>60秒</span>
+        </label>
+
+        <label class="level">
+          <input type="radio" name="level" value="hard">
+          <span class="level-name">上級</span>
+          <span>1〜1000</span>
+          <span>90秒</span>
+        </label>
+      </fieldset>
+
+      <button type="button" id="start-button" class="button start-button">スタート</button>
+
+      <!-- ランキング。中身はJavaScriptが作る -->
+      <h2 id="start-ranking-title" class="ranking-title"></h2>
+      <ol id="start-ranking" class="ranking"></ol>
+    </section>
+
+
+    <!-- ===== 遊ぶ画面 ===== -->
+    <section id="play-screen" class="screen" hidden>
+
+      <!-- 難易度・残り時間・最高記録 -->
+      <div class="status">
+        <p id="level-text"></p>
+        <p id="time" class="time" role="timer">残り <strong id="time-text"></strong>秒</p>
+        <p class="best">最高 <strong id="best-text">まだなし</strong></p>
+      </div>
+
+      <!-- 最後に予想した数字。最初は「?」 -->
+      <p id="big-number" class="big-number">?</p>
+
+      <!-- ヒント。aria-live があると、文字が変わったとき読み上げソフトが読んでくれる -->
+      <p id="hint" class="hint" aria-live="polite"></p>
+
+      <!-- novalidate：ブラウザの入力チェックを止めて、自分のJavaScriptでチェックする -->
+      <form id="guess-form" class="guess-form" novalidate>
+        <label for="guess-input" class="guess-label">あなたの予想</label>
+        <div class="guess-row">
+          <!-- inputmode="numeric"：スマホで数字用のキーボードを出す -->
+          <input id="guess-input" class="guess-input" type="text" inputmode="numeric"
+                 autocomplete="off" maxlength="10" aria-describedby="error">
+          <button type="submit" class="button">予想する</button>
+        </div>
+        <!-- 入力エラーを表示する場所 -->
+        <p id="error" class="error" role="alert"></p>
+      </form>
+
+      <!-- 答えがありそうな範囲 -->
+      <div class="range">
+        <p class="range-text">答えは <strong id="range-text"></strong> のどこか</p>
+        <div class="range-track">
+          <div id="range-bar" class="range-bar"></div>
+        </div>
+        <div class="range-ends" aria-hidden="true">
+          <span id="range-min"></span>
+          <span id="range-max"></span>
+        </div>
+      </div>
+
+      <!-- 予想の履歴。中身はJavaScriptが作る -->
+      <div class="history">
+        <p>予想した回数 <strong id="count-text">0</strong>回</p>
+        <ol id="history-list" class="history-list"></ol>
+      </div>
+
+      <!-- js-again / js-change は、JavaScriptがボタンを見つけるための目印 -->
+      <div class="sub-buttons">
+        <button type="button" id="reset-button" class="button-sub js-again">最初からやり直す</button>
+        <button type="button" class="button-sub js-change">難易度を変える</button>
+      </div>
+    </section>
+
+
+    <!-- ===== クリア画面 ===== -->
+    <section id="clear-screen" class="screen result" hidden>
+      <h2 id="clear-title" class="result-title" tabindex="-1">正解！</h2>
+      <p id="clear-number" class="big-number result-number"></p>
+      <p class="clear-count"><strong id="clear-count"></strong>回で当てました（<span id="clear-time"></span>）</p>
+      <p id="clear-best" class="clear-best"></p>
+      <button type="button" id="again-button" class="button js-again">もう一度遊ぶ</button>
+      <div class="sub-buttons">
+        <button type="button" class="button-sub js-change">難易度を変える</button>
+      </div>
+
+      <h3 id="clear-ranking-title" class="ranking-title"></h3>
+      <ol id="clear-ranking" class="ranking"></ol>
+    </section>
+
+
+    <!-- ===== ゲームオーバー画面 ===== -->
+    <section id="over-screen" class="screen result" hidden>
+      <h2 id="over-title" class="result-title" tabindex="-1">時間切れ</h2>
+      <p class="over-text">正解は、この数字でした</p>
+      <p id="over-number" class="big-number result-number"></p>
+      <p id="over-count" class="over-count"></p>
+      <button type="button" id="over-again-button" class="button js-again">もう一度遊ぶ</button>
+      <div class="sub-buttons">
+        <button type="button" class="button-sub js-change">難易度を変える</button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- 紙吹雪を入れる場所。飾りなので読み上げない -->
+  <div id="confetti" class="confetti" aria-hidden="true"></div>
+
+</body>
+</html>

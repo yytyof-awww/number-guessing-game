@@ -1,0 +1,385 @@
+/* ==================================================
+   もくじ
+   1. 色の設定        6. 範囲のバー
+   2. 全体            7. 履歴
+   3. ヘッダー        8. クリア画面
+   4. 大きな数字とヒント  9. アニメーションの動き
+   5. 入力欄とボタン  10. 小さい画面・動きを減らす設定
+   ================================================== */
+
+
+/* ===== 1. 色の設定（ここを変えると全体の色が変わる） ===== */
+:root {
+  --night: #0d1430;        /* 背景の濃紺 */
+  --night-light: #1c2750;  /* 入力欄などの少し明るい紺 */
+  --line: #6675ad;         /* 枠線 */
+  --text: #eef1ff;         /* 文字 */
+  --text-soft: #b4bfe6;    /* ひかえめな文字 */
+  --moon: #ffe08a;         /* ボタンなどの月の色 */
+  --higher: #ff9d75;       /* 「もっと大きい」の暖色 */
+  --lower: #74d0ff;        /* 「もっと小さい」の寒色 */
+  --error: #ffb3c4;        /* エラー */
+
+  --number-font: "Bahnschrift", "DIN Alternate", "Roboto", sans-serif;
+}
+
+
+/* ===== 2. 全体 ===== */
+* {
+  box-sizing: border-box;
+  margin: 0;
+}
+
+/* hidden が付いた部品は、必ず隠す */
+[hidden] {
+  display: none !important;
+}
+
+body {
+  min-height: 100vh;
+  min-height: 100svh;
+  padding: 20px 20px 40px;
+  color: var(--text);
+  font-family: "Hiragino Sans", "Yu Gothic UI", "Meiryo", sans-serif;
+  line-height: 1.6;
+
+  /* 星空：小さな丸を、at のあとの「横 縦」の位置にひとつずつ置いている */
+  background-color: var(--night);
+  background-image:
+    radial-gradient(circle at 8% 12%, #ffffffc0 1px, transparent 2px),
+    radial-gradient(circle at 23% 64%, #ffffff80 1px, transparent 2px),
+    radial-gradient(circle at 31% 27%, #ffffff60 1px, transparent 2px),
+    radial-gradient(circle at 42% 88%, #ffffffa0 1px, transparent 2px),
+    radial-gradient(circle at 57% 6%, #ffffff70 1px, transparent 2px),
+    radial-gradient(circle at 66% 49%, #ffffff60 1px, transparent 2px),
+    radial-gradient(circle at 79% 73%, #ffffffc0 1px, transparent 2px),
+    radial-gradient(circle at 94% 34%, #ffffff80 1px, transparent 2px),
+    radial-gradient(circle at 12% 91%, #ffe08ab0 1.5px, transparent 3px),
+    radial-gradient(circle at 86% 17%, #ffe08ab0 1.5px, transparent 3px);
+  background-size: 730px 610px;
+}
+
+.screen {
+  max-width: 480px;
+  margin: 0 auto;
+  text-align: center;
+}
+
+
+/* ===== 3. ヘッダー ===== */
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 16px;
+  max-width: 960px;
+  margin: 0 auto;
+}
+
+.title {
+  font-size: 1.125rem;
+}
+
+.best {
+  color: var(--text-soft);
+  font-size: 0.9375rem;
+}
+
+.best strong {
+  color: var(--moon);
+}
+
+
+/* ===== 4. 大きな数字とヒント ===== */
+.big-number {
+  margin-top: 16px;
+  font-family: var(--number-font);
+  font-size: clamp(7rem, 34vw, 13rem);
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--moon);
+  transition: color 0.3s;
+}
+
+.hint {
+  min-height: 1.6em;
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+/* 最初の案内文は長いので、少し小さくする */
+.hint.is-start {
+  font-size: 1.125rem;
+  line-height: 2.4rem;
+}
+
+/* JavaScriptが is-higher / is-lower を付けると色が変わる */
+.is-higher {
+  color: var(--higher);
+}
+
+.is-lower {
+  color: var(--lower);
+}
+
+
+/* ===== 5. 入力欄とボタン ===== */
+.guess-form {
+  margin-top: 20px;
+  text-align: left;
+}
+
+.guess-label {
+  font-size: 0.9375rem;
+  color: var(--text-soft);
+}
+
+.guess-row {
+  display: flex;
+  gap: 12px;
+  margin-top: 4px;
+}
+
+.guess-input {
+  flex: 1;
+  min-width: 0;             /* せまい画面で、はみ出さないようにする */
+  height: 60px;
+  padding: 0 18px;
+  color: var(--text);
+  background: var(--night-light);
+  border: 2px solid var(--line);
+  border-radius: 14px;
+  font-family: var(--number-font);
+  font-size: 1.75rem;
+}
+
+.guess-input.has-error {
+  border-color: var(--error);
+}
+
+.button {
+  min-height: 60px;
+  padding: 0 28px;
+  color: #221a00;
+  background: var(--moon);
+  border: none;
+  border-radius: 14px;
+  font: inherit;
+  font-size: 1.125rem;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: transform 0.2s, background-color 0.2s;
+}
+
+.button-sub {
+  min-height: 48px;
+  margin-top: 20px;
+  padding: 0 20px;
+  color: var(--text-soft);
+  background: transparent;
+  border: none;
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+
+/* マウスが使える機器だけ、乗せたときに変化させる */
+@media (hover: hover) {
+  .button:hover {
+    background: #ffebb0;
+    transform: translateY(-3px);
+  }
+
+  .button-sub:hover {
+    color: var(--text);
+  }
+}
+
+/* 押している間は、少しへこむ */
+.button:active {
+  transform: scale(0.96);
+}
+
+/* キーボードで選んだときの枠 */
+:focus-visible {
+  outline: 3px solid var(--text);
+  outline-offset: 3px;
+}
+
+.clear-title:focus {
+  outline: none;
+}
+
+.error {
+  min-height: 1.6em;        /* エラーが出ても、下の部品が動かないように場所を取る */
+  margin-top: 6px;
+  color: var(--error);
+  font-size: 0.9375rem;
+}
+
+
+/* ===== 6. 範囲のバー ===== */
+.range {
+  margin-top: 12px;
+}
+
+.range-text strong {
+  font-size: 1.25rem;
+}
+
+.range-track {
+  position: relative;
+  height: 16px;
+  margin-top: 8px;
+  overflow: hidden;
+  background: var(--night-light);
+  border-radius: 8px;
+}
+
+/* left（左の位置）と width（長さ）は、JavaScriptが決める */
+.range-bar {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  background: linear-gradient(90deg, var(--lower), var(--moon), var(--higher));
+  border-radius: 8px;
+  transition: left 0.6s ease, width 0.6s ease;
+}
+
+.range-ends {
+  display: flex;
+  justify-content: space-between;
+  color: var(--text-soft);
+  font-size: 0.875rem;
+}
+
+
+/* ===== 7. 履歴 ===== */
+.history {
+  margin-top: 16px;
+}
+
+.history-list {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 8px;
+  padding: 0;
+  list-style: none;
+}
+
+.history-list li {
+  padding: 4px 14px;
+  background: var(--night-light);
+  border-radius: 999px;
+  font-weight: 700;
+  animation: pop 0.4s ease;
+}
+
+
+/* ===== 8. クリア画面 ===== */
+#clear-screen {
+  padding-top: 6vh;
+}
+
+.clear-title {
+  font-size: 2.5rem;
+  animation: pop 0.6s ease;
+}
+
+.clear-number {
+  margin-top: 0;
+  animation: land 0.8s ease;
+}
+
+.clear-count {
+  font-size: 1.25rem;
+}
+
+.clear-count strong {
+  font-size: 2.5rem;
+}
+
+.clear-best {
+  margin: 4px 0 32px;
+  color: var(--text-soft);
+}
+
+.clear-best.is-new {
+  color: var(--moon);
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+/* 画面全体に重ねるが、下のボタンは押せるようにする */
+.confetti {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.confetti span {
+  position: absolute;
+  top: -20px;
+  width: 10px;
+  height: 16px;
+  animation: fall 3s ease-in forwards;
+}
+
+
+/* ===== 9. アニメーションの動き ===== */
+
+/* ヒント：弾んで出てくる */
+.pop {
+  animation: pop 0.45s ease;
+}
+
+@keyframes pop {
+  0%   { transform: scale(0.6); opacity: 0; }
+  60%  { transform: scale(1.12); opacity: 1; }
+  100% { transform: scale(1); }
+}
+
+/* エラー：左右に揺れる */
+.shake {
+  animation: shake 0.4s ease;
+}
+
+@keyframes shake {
+  20%, 60% { transform: translateX(-8px); }
+  40%, 80% { transform: translateX(8px); }
+}
+
+/* 正解の数字：大きい状態から着地する */
+@keyframes land {
+  0%   { transform: scale(2); opacity: 0; }
+  60%  { transform: scale(0.92); opacity: 1; }
+  100% { transform: scale(1); }
+}
+
+/* 紙吹雪：回りながら落ちる */
+@keyframes fall {
+  to { transform: translateY(110vh) rotate(720deg); }
+}
+
+
+/* ===== 10. 小さい画面・動きを減らす設定 ===== */
+@media (max-width: 400px) {
+  .button {
+    padding: 0 18px;
+  }
+}
+
+/* パソコンやスマホで「動きを減らす」を選んでいる人には、動かさない */
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
