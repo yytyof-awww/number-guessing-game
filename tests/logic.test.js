@@ -199,3 +199,24 @@ describe("タイマーの終了処理", () => {
     expect(countdown.getElapsed()).toBe(12.3);
   });
 });
+
+
+describe("連続正解の計算", () => {
+  test("正解すると、今の連続が1増える", () => {
+    expect(game.updateStreak({ current: 2, best: 5 }, true)).toEqual({ current: 3, best: 5 });
+  });
+
+  test("最高を超えたら、最高も一緒に増える", () => {
+    expect(game.updateStreak({ current: 5, best: 5 }, true)).toEqual({ current: 6, best: 6 });
+  });
+
+  test("途切れたら今の連続は0に戻るが、最高はそのまま", () => {
+    expect(game.updateStreak({ current: 4, best: 7 }, false)).toEqual({ current: 0, best: 7 });
+  });
+
+  test("元の記録は書き換えない", () => {
+    const streak = { current: 1, best: 1 };
+    game.updateStreak(streak, true);
+    expect(streak).toEqual({ current: 1, best: 1 });
+  });
+});

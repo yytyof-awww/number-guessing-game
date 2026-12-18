@@ -3,7 +3,7 @@
 //   画面（HTML）には触らない。そのため、自動テストで確かめやすい
 //   1. 設定           4. ランキングの並べ替え
 //   2. 正解と判定     5. タイマー
-//   3. 入力チェック
+//   3. 入力チェック   6. 連続正解
 // ==================================================
 
 
@@ -140,4 +140,20 @@ function startCountdown(seconds, onTick, onEnd) {
     // 始めてからの時間を、小数第1位までの秒で返す
     getElapsed: () => Math.max(0, Math.round((Date.now() - startTime) / 100) / 10),
   };
+}
+
+
+// ===== 6. 連続正解 =====
+
+// 1ゲームの結果から、新しい連続正解の記録を作って返す
+//   streak ：今の記録 { current: 今の連続回数, best: 最高の連続回数 }
+//   cleared：正解したら true、時間切れや途中でやめたら false
+function updateStreak(streak, cleared) {
+  if (!cleared) {
+    // 連続が途切れたので、今の回数だけを0に戻す。最高記録はそのまま残す
+    return { current: 0, best: streak.best };
+  }
+  const current = streak.current + 1;
+  // Math.max：大きい方を選ぶ。今回の連続が最高を超えたら、最高を書き換える
+  return { current, best: Math.max(streak.best, current) };
 }

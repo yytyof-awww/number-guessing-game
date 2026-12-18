@@ -2,7 +2,7 @@
 // 記録の保存と読み込み
 //   localStorage は失敗することがある（保存の禁止、容量いっぱいなど）
 //   中身が壊れていることもある。どの場合でも、ゲームが止まらないようにする
-//   1. 設定       3. 形の検証
+//   1. 設定       3. 形の検証   5. 連続正解
 //   2. 読み書き   4. ランキング
 // ==================================================
 
@@ -14,6 +14,8 @@ const RANKING_KEY = "number-game-ranking";
 const SOUND_KEY = "number-game-sound";
 const OLD_BEST_KEY = "number-game-best";             // 一番最初の版の最高記録
 const BROKEN_KEY = "number-game-ranking-broken";     // 壊れていたデータの保管場所
+const STREAK_KEY = "number-game-streak";             // 連続正解の記録
+const PLAYING_KEY = "number-game-playing";           // 遊んでいる途中の難易度（遊んでいなければ ""）
 
 // 保存に失敗した値を、ページを閉じるまで覚えておく場所
 const memory = {};
@@ -156,4 +158,86 @@ function saveRecord(levelKey, record) {
   ranking[levelKey] = result.records;
   writeItem(RANKING_KEY, JSON.stringify(ranking)); // 文字に変えて保存する
   return result.rank;
+}
+
+
+// ===== 5. 連続正解 =====
+// 保存する形：{ easy: { current: 2, best: 5 }, normal: {...}, hard: {...} }
+
+// 正しい連続正解の記録なら true を返す
+function isValidStreak(streak) {
+  if (typeof streak !== "object" || streak === null) {
+    return false;
+  }
+  return (
+    Number.isInteger(streak.current) &&
+    Number.isInteger(streak.best) &&
+    streak.current >= 0 &&
+    streak.current <= streak.best // 今の連続が、最高より多いことはない
+  );
+}
+
+// 連続正解の記録を、すべての難易度の分だけ読み込む。壊れていたら直す
+function loadStreaks() {
+  const saved = readItem(STREAK_KEY);
+
+  let data = null;
+  if (saved !== null) {
+    try {
+      data = JSON.parse(saved);
+    } catch (problem) {
+      console.warn("連続正解の記録を読み取れませんでした。", problem);
+    }
+  }
+
+  const streaks = {};
+  let broken = false;
+
+  for (const key of Object.keys(LEVELS)) {
+    const streak = data?.[key];
+    if (isValidStreak(streak)) {
+      streaks[key] = { current: streak.current, best: streak.best };
+    } else {
+      // まだ遊んでいない（保存がない）ときも、ここで 0 から始める
+      streaks[key] = { current: 0, best: 0 };
+      if (saved !== null) {
+        broken = true; // 保存はあったのに、形が正しくなかった
+      }
+    }
+  }
+
+  if (broken) {
+    writeItem(STREAK_KEY, JSON.stringify(streaks));
+    storageStatus.repaired = true;
+  }
+  return streaks;
+}
+
+// 1ゲームの結果を記録して保存し、その難易度の新しい記録を返す
+function saveStreak(levelKey, cleared) {
+  const streaks = loadStreaks();
+  streaks[levelKey] = updateStreak(streaks[levelKey], cleared); // logic.js で計算する
+  writeItem(STREAK_KEY, JSON.stringify(streaks));
+  return streaks[levelKey];
+}
+
+// 遊んでいる途中の難易度を保存する。遊び終わったら "" を渡す
+// 遊んでいる途中にページを閉じたり再読み込みしたりしたことを、次に開いたときに知るため
+function savePlaying(levelKey) {
+  writeItem(PLAYING_KEY, levelKey);
+}
+
+// 前回、遊んでいる途中でページを離れていたら、その難易度の連続正解を途切れさせる
+// （再読み込みで、時間切れや負けをなかったことにはできない）
+function endLeftGame() {
+  const levelKey = readItem(PLAYING_KEY);
+  if (levelKey === null || levelKey === "") {
+    return; // 途中のゲームはなかった
+  }
+  // Object.hasOwn：LEVELS が、その名前の項目を自分で持っているかを調べる
+  // 「levelKey in LEVELS」だと、"toString" のような名前でも true になってしまう
+  if (Object.hasOwn(LEVELS, levelKey)) {
+    saveStreak(levelKey, false);
+  }
+  savePlaying("");
 }

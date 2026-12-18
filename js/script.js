@@ -32,6 +32,10 @@ const soundText = document.querySelector("#sound-text");
 const startTitle = document.querySelector("#start-title");
 const startRankingTitle = document.querySelector("#start-ranking-title");
 const startRanking = document.querySelector("#start-ranking");
+const startStreak = document.querySelector("#start-streak");
+const playStreak = document.querySelector("#play-streak");
+const clearStreak = document.querySelector("#clear-streak");
+const overStreak = document.querySelector("#over-streak");
 
 const levelText = document.querySelector("#level-text");
 const time = document.querySelector("#time");
@@ -73,6 +77,7 @@ let guesses;    // 予想した数字の一覧（配列）。長さが、その�
 let low;        // 答えがありそうな範囲の、一番小さい数
 let high;       // 答えがありそうな範囲の、一番大きい数
 let countdown;  // 動いているタイマー。まだなければ undefined
+let isPlaying = false; // ゲームの途中なら true。正解・時間切れ・途中でやめたら false
 let audio;      // 音を作る装置。最初に音を鳴らすときに用意する
 let soundOn = readItem(SOUND_KEY) !== "off"; // 効果音を鳴らすか
 
@@ -187,6 +192,11 @@ function stopTimer() {
 // スタート画面を表示する
 function showStart() {
   stopTimer();
+  // ゲームの途中で「難易度を変える」を押したら、やめたことになるので連続が途切れる
+  // （selectLevel で levelKey が変わる前に、記録しておく）
+  if (isPlaying) {
+    recordStreak(false);
+  }
   confetti.replaceChildren();
   selectLevel();
   showStorageNotice();
@@ -214,6 +224,14 @@ function showClear() {
   }
   clearBest.classList.toggle("is-new", rank <= RANKING_SIZE);
 
+  // 連続正解を1つ増やす
+  const streak = recordStreak(true);
+  if (streak.current === streak.best) {
+    clearStreak.textContent = `${streak.current}連続正解！（最高記録）`;
+  } else {
+    clearStreak.textContent = `${streak.current}連続正解！（最高 ${streak.best}回）`;
+  }
+
   showRanking(clearRankingTitle, clearRanking, rank);
   showStorageNotice();
   showScreen(clearScreen);
@@ -227,6 +245,15 @@ function showClear() {
 function showGameOver() {
   overNumber.textContent = answer;
   overCount.textContent = `${level.name}・${guesses.length}回予想しました`;
+
+  // 途切れる前の連続回数を、先に調べておく
+  const before = loadStreaks()[levelKey].current;
+  const streak = recordStreak(false);
+  if (before > 0) {
+    overStreak.textContent = `${before}回続いた連続正解が途切れました（最高 ${streak.best}回）`;
+  } else {
+    overStreak.textContent = formatStreak(streak);
+  }
 
   showScreen(overScreen);
   overTitle.focus();
@@ -274,6 +301,19 @@ function showBest() {
 
 function formatTime(seconds) {
   return seconds === null ? "時間なし" : `${seconds.toFixed(1)}秒`;
+}
+
+// 連続正解の記録を「連続正解 2回（最高 5回）」のような文字にする
+function formatStreak(streak) {
+  return `連続正解 ${streak.current}回（最高 ${streak.best}回）`;
+}
+
+// 1ゲームが終わったときに呼ぶ。連続正解を記録して、新しい記録を返す
+//   cleared：正解したら true、時間切れや途中でやめたら false
+function recordStreak(cleared) {
+  isPlaying = false;
+  savePlaying(""); // もう途中のゲームはない
+  return saveStreak(levelKey, cleared);
 }
 
 
@@ -377,11 +417,18 @@ function selectLevel() {
   levelKey = document.querySelector('input[name="level"]:checked').value;
   level = LEVELS[levelKey];
   showRanking(startRankingTitle, startRanking, 0);
+  startStreak.textContent = `${level.name}の${formatStreak(loadStreaks()[levelKey])}`;
 }
 
 // すべてを最初の状態に戻して、新しいゲームを始める
 function startGame() {
   stopTimer(); // 前のタイマーが残っていたら止める
+
+  // ゲームの途中で「最初からやり直す」を押したら、やめたことになるので連続が途切れる
+  // 最高記録は updateStreak の中でそのまま残る
+  if (isPlaying) {
+    recordStreak(false);
+  }
 
   answer = createAnswer(level);
   guesses = [];
@@ -402,12 +449,18 @@ function startGame() {
   showError("");
   showRange();
   showBest();
+  playStreak.textContent = formatStreak(loadStreaks()[levelKey]);
 
   storageStatus.repaired = false; // もう知らせたので、次からは出さない
   showNotice("");
 
   showScreen(playScreen);
   input.focus(); // すぐに入力できるようにする
+
+  // ここからゲームの途中。ページを閉じても分かるように、保存もしておく
+  isPlaying = true;
+  savePlaying(levelKey);
+
   countdown = startCountdown(level.seconds, showTime, showGameOver);
 }
 
@@ -475,5 +528,6 @@ soundButton.addEventListener("click", () => {
 });
 
 // ページを開いたときに、スタート画面を表示する
+endLeftGame(); // 前回ゲームの途中でページを離れていたら、連続を途切れさせる
 showSoundButton();
 showStart();

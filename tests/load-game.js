@@ -14,9 +14,10 @@ const code = files
 // テストで使う名前
 const names = `{
   LEVELS, RANKING_SIZE, createAnswer, judgeGuess, cleanInput, checkInput,
-  compareRecords, addRecord, startCountdown,
+  compareRecords, addRecord, startCountdown, updateStreak,
   RANKING_KEY, OLD_BEST_KEY, BROKEN_KEY, storageStatus,
   readItem, writeItem, isValidRecord, checkRanking, loadRanking, saveRecord,
+  STREAK_KEY, PLAYING_KEY, isValidStreak, loadStreaks, saveStreak, savePlaying, endLeftGame,
 }`;
 
 // 読み込んだコードを動かして、関数を受け取る

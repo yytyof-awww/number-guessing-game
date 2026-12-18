@@ -59,6 +59,9 @@
 
       <button type="button" id="start-button" class="button start-button">スタート</button>
 
+      <!-- 連続正解の記録。中身はJavaScriptが作る -->
+      <p id="start-streak" class="streak"></p>
+
       <!-- ランキング。中身はJavaScriptが作る -->
       <h2 id="start-ranking-title" class="ranking-title"></h2>
       <ol id="start-ranking" class="ranking"></ol>
@@ -74,6 +77,9 @@
         <p id="time" class="time" role="timer">残り <strong id="time-text"></strong>秒</p>
         <p class="best">最高 <strong id="best-text">まだなし</strong></p>
       </div>
+
+      <!-- 連続正解の記録。中身はJavaScriptが作る -->
+      <p id="play-streak" class="streak"></p>
 
       <!-- 最後に予想した数字。最初は「?」 -->
       <p id="big-number" class="big-number">?</p>
@@ -125,6 +131,7 @@
       <h2 id="clear-title" class="result-title" tabindex="-1">正解！</h2>
       <p id="clear-number" class="big-number result-number"></p>
       <p class="clear-count"><strong id="clear-count"></strong>回で当てました（<span id="clear-time"></span>）</p>
+      <p id="clear-streak" class="result-streak"></p>
       <p id="clear-best" class="clear-best"></p>
       <button type="button" id="again-button" class="button js-again">もう一度遊ぶ</button>
       <div class="sub-buttons">
@@ -141,6 +148,7 @@
       <h2 id="over-title" class="result-title" tabindex="-1">時間切れ</h2>
       <p class="over-text">正解は、この数字でした</p>
       <p id="over-number" class="big-number result-number"></p>
+      <p id="over-streak" class="result-streak"></p>
       <p id="over-count" class="over-count"></p>
       <button type="button" id="over-again-button" class="button js-again">もう一度遊ぶ</button>
       <div class="sub-buttons">

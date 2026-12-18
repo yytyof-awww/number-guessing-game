@@ -471,6 +471,20 @@ body {
   color: var(--text-soft);
 }
 
+/* 連続正解（スタート画面と遊ぶ画面） */
+.streak {
+  margin-top: 4px;
+  color: var(--text-soft);
+  font-size: 0.9375rem;
+  text-align: center;
+}
+
+/* 連続正解（クリア画面とゲームオーバー画面） */
+.result-streak {
+  color: var(--higher);
+  font-weight: 700;
+}
+
 .over-count {
   margin-bottom: 32px;
 }
